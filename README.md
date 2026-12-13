@@ -160,7 +160,7 @@ cd ../client && npm install
 | `JWT_SECRET` | **yes** | Long random string for signing tokens: `openssl rand -hex 32` |
 | `JWT_EXPIRES_IN` | no | Session length, default `1d` |
 | `CLIENT_URL` | no | Allowed frontend origin(s), comma-separated; default `http://localhost:5173` |
-| `SEED_PASSWORD` | no | Password for the demo accounts created by the seed script |
+| `SEED_PASSWORD` | for `npm run seed` | Password for the demo accounts (at least 12 characters) |
 
 `client/.env` (optional, copy from `client/.env.example`):
 
@@ -185,7 +185,7 @@ cd client
 npm run dev            # http://localhost:5173
 ```
 
-**Demo accounts** (created by the seed script): `admin@incidentdesk.test`, `manager@incidentdesk.test`, `responder@incidentdesk.test`, `responder2@incidentdesk.test`, `viewer@incidentdesk.test`. Their password is `SEED_PASSWORD` if you set it, otherwise the development default in `server/scripts/seed.js`. Use the demo accounts only for local development.
+**Demo accounts** (created by the seed script): `admin@incidentdesk.test`, `manager@incidentdesk.test`, `responder@incidentdesk.test`, `responder2@incidentdesk.test`, `viewer@incidentdesk.test`. They all use the password you put in `SEED_PASSWORD` (required, at least 12 characters; the repository contains no default). To change the password of demo accounts that already exist, update `SEED_PASSWORD` and run `npm run seed -- --reset-passwords`. Don't create demo accounts on a public deployment, or deactivate them from the Team page.
 
 Production build of the client: `cd client && npm run build` (output in `client/dist`).
 
@@ -263,7 +263,7 @@ The project is ready to deploy but **has not been deployed**.
 3. Deploy. `client/vercel.json` rewrites all paths to `index.html`, so deep links such as `/incidents/123` work.
 4. Make sure the backend's `CLIENT_URL` matches the Vercel URL exactly (no trailing slash), otherwise the browser will block requests (CORS).
 
-Optional: run `npm run seed` once against the production database with `SEED_PASSWORD` set (the script refuses to seed production without it).
+Not recommended for a public deployment: the seed script creates an **admin** demo account. If you do seed a deployed database, use a strong, unique `SEED_PASSWORD` and deactivate the demo accounts afterwards.
 
 ---
 
@@ -272,6 +272,8 @@ Optional: run `npm run seed` once against the production database with `SEED_PAS
 - **No real-time updates:** other users' changes appear on refresh or the next action (conflicting changes are detected and the page reloads).
 - **No email/Slack notifications** or in-app notification centre yet; no SLA timers or escalation.
 - **JWT is stored in `localStorage`:** simple, but readable by injected scripts. httpOnly cookies would be safer but need CSRF protection and cross-site cookie setup between Vercel and Render.
+- **Open registration:** anyone who can reach a deployed instance can sign up as a Responder (and report or acknowledge incidents). For a real team, disable public sign-up or add invitations or email-domain checks.
+- **Account enumeration:** registering with an existing email returns "already exists" (login itself does not reveal whether an email exists).
 - **Logout is client-side:** a token stays valid until it expires (1 day), unless the account is deactivated (checked on every request).
 - **MTTR for reopened incidents** measures from first report to the latest resolution.
 - **Search uses case-insensitive regex**, which is fine at this scale; a text or Atlas Search index would be better for large datasets.

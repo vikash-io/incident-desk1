@@ -1,9 +1,11 @@
 /**
  * Adds demo data WITHOUT deleting anything.
- *   npm run seed                 -> creates demo users that don't exist yet
- *   npm run seed -- --incidents  -> also adds sample incidents (once) so the dashboard has data
+ *   npm run seed                       -> creates demo users that don't exist yet
+ *   npm run seed -- --incidents        -> also adds sample incidents (once) so the dashboard has data
+ *   npm run seed -- --reset-passwords  -> also sets existing demo users' passwords to SEED_PASSWORD
  *
- * Demo accounts all use SEED_PASSWORD from .env, or the development default below.
+ * SEED_PASSWORD must be set in .env (at least 12 characters). There is deliberately no default,
+ * so no usable password for these accounts is ever committed to the repository.
  */
 const mongoose = require("mongoose");
 const { env, assertRequiredEnv } = require("../src/config/env");
@@ -11,7 +13,7 @@ const User = require("../src/models/User");
 const Incident = require("../src/models/Incident");
 const Counter = require("../src/models/Counter");
 
-const DEFAULT_DEV_PASSWORD = "DemoPass#2026"; // development-only test credential
+const MIN_SEED_PASSWORD_LENGTH = 12;
 const SEED_MARKER = "Seeded demo incident";
 
 const DEMO_USERS = [
@@ -38,13 +40,17 @@ const SAMPLE_INCIDENTS = [
   { title: "Email notifications delayed", category: "Software", severity: "Low", status: "Acknowledged", ageH: 30, ackAfterH: 6 },
 ];
 
-async function seedUsers(password) {
+async function seedUsers(password, resetPasswords) {
   const users = {};
   for (const demo of DEMO_USERS) {
     let user = await User.findOne({ email: demo.email });
     if (!user) {
       user = await User.create({ ...demo, password });
       console.log(`  created ${demo.role.padEnd(9)} ${demo.email}`);
+    } else if (resetPasswords) {
+      user.password = password; // re-hashed by the User model's pre-save hook
+      await user.save();
+      console.log(`  reset   ${demo.role.padEnd(9)} ${demo.email}`);
     } else {
       console.log(`  exists  ${demo.role.padEnd(9)} ${demo.email}`);
     }
@@ -103,14 +109,17 @@ async function seedIncidents(users) {
 
 async function main() {
   assertRequiredEnv();
-  const password = process.env.SEED_PASSWORD || DEFAULT_DEV_PASSWORD;
-  if (env.nodeEnv === "production" && !process.env.SEED_PASSWORD) {
-    throw new Error("Set SEED_PASSWORD before seeding a production database");
+  const password = process.env.SEED_PASSWORD || "";
+  if (password.length < MIN_SEED_PASSWORD_LENGTH) {
+    throw new Error(
+      `Set SEED_PASSWORD in server/.env (at least ${MIN_SEED_PASSWORD_LENGTH} characters) before seeding demo accounts`
+    );
   }
+  const resetPasswords = process.argv.includes("--reset-passwords");
 
   await mongoose.connect(env.mongoUri);
   console.log("Seeding demo users...");
-  const users = await seedUsers(password);
+  const users = await seedUsers(password, resetPasswords);
   if (process.argv.includes("--incidents")) {
     console.log("Seeding sample incidents...");
     await seedIncidents(users);
