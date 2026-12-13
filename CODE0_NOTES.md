@@ -6,7 +6,7 @@ This file records **only work that was actually performed with CodeZero**, as th
 
 **One verified CodeZero implementation is recorded below (entry 2).**
 
-- The restructuring and new features in commits `15d726d` (server) and `837a776` (client), plus the documentation, were written by **Claude Code**, not CodeZero.
+- The restructuring and new features in commits `c35b648` (server) and `08f0ef7` (client), plus the documentation, were written by **Claude Code**, not CodeZero.
 - The baseline commit `7cbe10e` contains the original app as it existed before restructuring. Its authorship (by hand, or with any AI tool) is not recorded here. If parts of it were produced with CodeZero, the author should add an entry below describing what was actually done.
 
 ## How to add an entry
@@ -45,5 +45,5 @@ Suggested genuine tasks with CodeZero (pick 3–5):
 - **Prompt / agent used:** Lead Code-Zero agent (manual security review, verified against the code); specialist helpers were consulted during the wider review and their claims were independently checked.
 - **Implementation:** Updated `server/src/services/incident.service.js` to exclude `email` from the populated reporter and assignee fields (`USER_FIELDS` changed from `"name email role"` to `"name role"`) while preserving `name` and `role`. Authentication, registration responses and unrelated functionality were not changed.
 - **Tests:** Added regression coverage in `server/tests/incidents.test.js` asserting that, using a Viewer account, both `GET /incidents` and `GET /incidents/:id` return reporter/assignee objects with `name` and `role` but no `email`. The client was checked first and does not depend on these email fields.
-- **Verification:** 47 backend tests passed, 0 failed; `git diff --check` passed. Committed and pushed to origin/main as 9cbe8f28f755da795005ff5a845ee8834255aefb.
+- **Verification:** 47 backend tests passed, 0 failed; `git diff --check` passed. Committed and pushed to origin/main as ea4673b9c773b3e60e95a5e724e66071c2605505.
 - **Outcome:** This is a genuine CodeZero implementation completed on **13 December 2026**. CodeZero did not implement the earlier application features recorded in the status note above.
