@@ -14,7 +14,7 @@ A working, secure, well-documented incident management app: report → acknowled
 | 3. Backend architecture | ✅ Done | Layered Express app (config/models/middleware/validators/services/controllers/routes), Zod validation, ObjectId checks, pagination, filtering, indexes, consistent response format. |
 | 4. Auth and authorization | ✅ Done | bcrypt, JWT, 4 roles (admin, manager, responder, viewer), user management, login rate limiting. |
 | 5–6. Frontend + integration | ✅ Done | React Router app: auth pages, dashboard, list, detail, team, profile. |
-| 7. Testing | ✅ Done | 46 automated backend tests passing; lint and production build clean; manual end-to-end run in the browser against Atlas (see README). |
+| 7. Testing | ✅ Done | 67 automated backend tests passing; lint and production build clean; manual end-to-end run in the browser against Atlas (see README). |
 | 8. UI polish | ✅ Done | Minimal light design system (restyled 13 Dec from the earlier dark theme), responsive layout, loading/empty/error states, accessibility pass. |
 | 9. Documentation | ✅ Done | README, this plan, CODE0_NOTES. |
 | 10. Deployment preparation | ✅ Done (not deployed) | `render.yaml` for the API, `client/vercel.json`, env examples, CORS allow-list via `CLIENT_URL`. |

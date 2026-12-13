@@ -143,8 +143,8 @@ Request → route → authenticate (JWT) → authorize (role) → validate (Zod 
 
 ### Install
 ```bash
-git clone https://github.com/vikash-io/incident-desk.git
-cd incident-desk
+git clone https://github.com/vikash-io/incident-desk1.git
+cd incident-desk1
 cd server && npm install
 cd ../client && npm install
 ```
@@ -232,7 +232,7 @@ cd server && npm test        # Vitest + Supertest against an in-memory MongoDB
 cd client && npm run lint && npm run build
 ```
 
-`npm test` downloads a MongoDB binary (8.0) the first time. The suite has **46 tests** covering:
+`npm test` downloads a MongoDB binary (8.0) the first time. The suite has **67 tests** covering:
 - the state machine and permission rules (unit tests)
 - health check, JSON 404s for unknown routes, malformed JSON bodies
 - registration, login, duplicate emails, field-level validation, token checks, role escalation attempts
@@ -240,7 +240,8 @@ cd client && npm run lint && npm run build
 - incident create/read, viewer restrictions, invalid input, malformed and unknown ids
 - list filters, search (including `INC-0002` lookups and regex-unsafe input), priority sort, pagination
 - the full lifecycle with timeline entries, skipped steps, required notes, ownership rules
-- **two simultaneous acknowledges: exactly one succeeds**
+- **two simultaneous acknowledges, and two simultaneous resolves: exactly one succeeds**
+- invalid, same-status and backward transitions; note and reason length boundaries; unauthenticated status changes
 - edit logging, no edits after resolve, assignment rules, notes, admin-only delete
 - MTTR/MTTA calculation with fixed timestamps, invalid time zone rejection
 
@@ -294,6 +295,8 @@ CodeZero is the primary assistant for ongoing development. Full entries, includi
 |---|---|---|---|---|
 | 1 | **Repository walkthrough** (application understanding) | Inspected the checkout read-only and explained the repository structure and Git state | Its tool calls were read-only (`list_dir`, `read_file`, `git_status`) | No files changed |
 | 2 | **Protect reporter and assignee email privacy** (security review, API, testing) | During a security review of the backend, identified that incident responses exposed the email of every reporter and assignee to any logged-in user, including Viewers. Changed the populated fields in `server/src/services/incident.service.js` from `name email role` to `name role` and added a regression test in `server/tests/incidents.test.js`. Its Bug Hunter and Security Reviewer agents were consulted, and their claims checked against the code | Client checked first for any use of these emails; 47/47 backend tests pass; `git diff --check` clean | Commit `ea4673b` |
+| 3 | **Security review of the auth middleware** (debugging, security) | The Bug Hunter agent reported 7 issues, including a "Critical" JWT algorithm bypass. The lead agent checked it against the `jsonwebtoken` 9 source and refuted it: a string secret already restricts tokens to HS algorithms. A Security Reviewer agent was also run | Re-read `jsonwebtoken/verify.js` myself; confirmed login and register are already rate-limited | False positives filtered out; the real issue it found became task 2 |
+| 4 | **Workflow regression tests** (testing) | Found untested boundary and negative branches in the incident lifecycle and added 20 tests: invalid and backward transitions, note-length boundaries, ownership rules, unauthenticated requests and a concurrent-resolve race. A Test Writer agent drafted cases in parallel | 67/67 tests pass; no application code changed | Commit `8bf3175` |
 
 ### Original app
 
