@@ -4,7 +4,7 @@ This file records **only work that was actually performed with CodeZero**, as th
 
 ## Status as of 13 Dec 2026 (latest documentation update)
 
-**No CodeZero-assisted work has been recorded yet.**
+**One verified CodeZero implementation is recorded below (entry 2).**
 
 - The restructuring and new features in commits `15d726d` (server) and `837a776` (client), plus the documentation, were written by **Claude Code**, not CodeZero.
 - The baseline commit `7cbe10e` contains the original app as it existed before restructuring. Its authorship (by hand, or with any AI tool) is not recorded here. If parts of it were produced with CodeZero, the author should add an entry below describing what was actually done.
@@ -31,4 +31,19 @@ Suggested genuine tasks with CodeZero (pick 3–5):
 
 ## Entries
 
-_None yet._
+### 1. Read-only repository walkthrough (13 Dec 2026)
+
+- **Task:** Explain the current IncidentDesk repository structure without modifying any files.
+- **Prompt / agent used:** Lead Code-Zero agent with read-only file inspection.
+- **How CodeZero helped:** Inspected the checkout (working tree and git status), reporting that the repository then contained only the intended `client/`, `server/` and `docs/` directories plus placeholder documentation files, with no commits yet on `main`.
+- **What I verified or changed myself:** Nothing was modified. This was an explanatory activity only and produced no application code.
+- **Outcome:** No project files changed. The application code that exists today was not implemented by CodeZero in this activity.
+
+### 2. Prevent unnecessary exposure of reporter and assignee email addresses (13 Dec 2026)
+
+- **Task:** Prevent unnecessary exposure of reporter and assignee email addresses in incident API responses.
+- **Prompt / agent used:** Lead Code-Zero agent (manual security review, verified against the code); specialist helpers were consulted during the wider review and their claims were independently checked.
+- **Implementation:** Updated `server/src/services/incident.service.js` to exclude `email` from the populated reporter and assignee fields (`USER_FIELDS` changed from `"name email role"` to `"name role"`) while preserving `name` and `role`. Authentication, registration responses and unrelated functionality were not changed.
+- **Tests:** Added regression coverage in `server/tests/incidents.test.js` asserting that, using a Viewer account, both `GET /incidents` and `GET /incidents/:id` return reporter/assignee objects with `name` and `role` but no `email`. The client was checked first and does not depend on these email fields.
+- **Verification:** 47 backend tests passed, 0 failed; `git diff --check` passed. The change is in the working tree only — not committed or pushed as part of this entry.
+- **Outcome:** This is a genuine CodeZero implementation completed on **13 December 2026**. CodeZero did not implement the earlier application features recorded in the status note above.

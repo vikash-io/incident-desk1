@@ -77,6 +77,27 @@ describe("create and read", () => {
     const res = await api().get("/api/incidents?q=(.*").set(u.viewer.auth);
     expect(res.status).toBe(200);
   });
+
+  test("populated reporter/assignee expose name and role but never email", async () => {
+    // A viewer (lowest privilege) must not be able to harvest email addresses
+    const inc = await create("responder");
+    await api()
+      .patch(`/api/incidents/${inc._id}/assign`)
+      .set(u.manager.auth)
+      .send({ assigneeId: u.responder2.user._id.toString() });
+
+    const list = await api().get("/api/incidents").set(u.viewer.auth);
+    expect(list.body.data.items[0].reporter.name).toBeTruthy();
+    expect(list.body.data.items[0].reporter.role).toBeTruthy();
+    expect(list.body.data.items[0].reporter.email).toBeUndefined();
+    expect(list.body.data.items[0].assignee.email).toBeUndefined();
+
+    const detail = await api().get(`/api/incidents/${inc._id}`).set(u.viewer.auth);
+    expect(detail.body.data.reporter.email).toBeUndefined();
+    expect(detail.body.data.assignee.email).toBeUndefined();
+    expect(detail.body.data.reporter).toMatchObject({ name: "Test responder", role: "responder" });
+    expect(detail.body.data.assignee).toMatchObject({ name: "Test responder2", role: "responder" });
+  });
 });
 
 describe("incident lifecycle", () => {

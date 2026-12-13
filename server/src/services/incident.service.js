@@ -6,7 +6,7 @@ const ApiError = require("../utils/ApiError");
 const { SEVERITIES, WORKER_ROLES } = require("../config/constants");
 const { canTransition, canUserTransition, canEdit, allowedActions } = require("./workflow");
 
-const USER_FIELDS = "name email role";
+const USER_FIELDS = "name role";
 const POPULATE_SUMMARY = [
   { path: "reporter", select: USER_FIELDS },
   { path: "assignee", select: USER_FIELDS },
