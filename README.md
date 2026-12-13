@@ -279,7 +279,7 @@ Not recommended for a public deployment: the seed script creates an **admin** de
 - **MTTR for reopened incidents** measures from first report to the latest resolution.
 - **Search uses case-insensitive regex**, which is fine at this scale; a text or Atlas Search index would be better for large datasets.
 - **Incidents created before this version** have no `INC-` number or reporter; they still work, with a short-ID fallback.
-- **No frontend unit tests:** the frontend was verified manually plus lint and build; backend logic has automated tests.
+- **Frontend unit tests:** automated frontend regression tests for auth, hooks, and API client error handling run via `npm test` in `client/`, alongside ESLint, Vite production build, and manual browser verification.
 
 ---
 

@@ -23,6 +23,7 @@ export default function App() {
           <Route path="profile" element={<ProfilePage />} />
           <Route element={<ProtectedRoute roles={["admin", "manager"]} />}>
             <Route path="users" element={<TeamPage />} />
+            <Route path="team" element={<TeamPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>

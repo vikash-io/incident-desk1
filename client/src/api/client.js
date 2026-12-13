@@ -1,4 +1,4 @@
-const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:5001/api").replace(/\/$/, "");
+const API_URL = (import.meta.env?.VITE_API_URL || "http://localhost:5001/api").replace(/\/$/, "");
 const TOKEN_KEY = "incidentdesk.token";
 
 export class ApiError extends Error {
@@ -30,7 +30,7 @@ export function setUnauthorizedHandler(handler) {
  * Sends a request to the API and returns `data` from { success, data }.
  * Never assumes the response is JSON: HTML or empty bodies become a readable ApiError.
  */
-export async function request(path, { method = "GET", body, query } = {}) {
+export async function request(path, { method = "GET", body, query, signal } = {}) {
   const url = new URL(`${API_URL}${path}`);
   Object.entries(query || {}).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== "") url.searchParams.set(key, value);
@@ -43,8 +43,14 @@ export async function request(path, { method = "GET", body, query } = {}) {
 
   let response;
   try {
-    response = await fetch(url, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
-  } catch {
+    response = await fetch(url, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal,
+    });
+  } catch (err) {
+    if (err?.name === "AbortError" || signal?.aborted) throw err;
     throw new ApiError("Cannot reach the server. Check that the API is running and try again.", { code: "NETWORK_ERROR" });
   }
 
@@ -59,6 +65,9 @@ export async function request(path, { method = "GET", body, query } = {}) {
   }
 
   if (!payload) {
+    // A non-JSON 401 (e.g. from a proxy) is still a genuine authentication
+    // failure: treat it like a JSON 401 so the session is cleared consistently.
+    if (response.status === 401 && token) onUnauthorized();
     throw new ApiError(`The server sent an unexpected response (HTTP ${response.status}).`, {
       status: response.status,
       code: "BAD_RESPONSE",

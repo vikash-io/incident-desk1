@@ -25,7 +25,11 @@ export default function IncidentsPage() {
   query.limit = 10;
   const queryKey = JSON.stringify(query);
 
-  const { data, error, loading, reload } = useApi(() => incidentsApi.list(query), queryKey);
+  const { data, error, loading, reload } = useApi(
+    (signal) => incidentsApi.list(query, { signal }),
+    queryKey,
+    { keepPreviousData: true }
+  );
 
   const [search, setSearch] = useState(query.q || "");
   useEffect(() => {

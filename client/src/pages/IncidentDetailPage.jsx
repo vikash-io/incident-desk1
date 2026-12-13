@@ -90,7 +90,10 @@ export default function IncidentDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
-  const { data: incident, error, reload, setData } = useApi(() => incidentsApi.get(id), id);
+  const { data: incident, error, loading, reload, setData } = useApi(
+    (signal) => incidentsApi.get(id, { signal }),
+    id
+  );
   const [dialog, setDialog] = useState(null); // "edit" | "resolve" | "reopen" | "delete"
   const [busyAction, setBusyAction] = useState(null);
 
@@ -106,7 +109,12 @@ export default function IncidentDetailPage() {
     }
     return <ErrorState error={error} onRetry={reload} />;
   }
-  if (!incident) return <PageLoader label="Loading incident…" />;
+  if (loading || !incident) {
+    if (!loading && !incident) {
+      return <ErrorState error={{ message: "Unable to load incident." }} onRetry={reload} />;
+    }
+    return <PageLoader label="Loading incident…" />;
+  }
 
   const can = (action) => incident.allowedActions?.includes(action);
 
@@ -159,6 +167,18 @@ export default function IncidentDetailPage() {
       <Link to="/incidents" className="back-link">
         <ArrowLeft size={16} /> All incidents
       </Link>
+
+      {/* Non-blocking: a background reload failed but the incident is still shown */}
+      {error && incident && (
+        <div className="state-block state-error" role="alert">
+          <p className="muted">
+            Could not refresh this incident ({error.message}). You are seeing the last loaded version.
+          </p>
+          <button className="btn btn-ghost" onClick={reload}>
+            Try again
+          </button>
+        </div>
+      )}
 
       <header className="page-header detail-header">
         <div>
