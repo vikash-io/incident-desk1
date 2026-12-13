@@ -19,6 +19,17 @@ describe("workflow state machine", () => {
     ["Investigating", "Open"],
     ["Resolved", "Investigating"],
     ["Unknown", "Open"],
+    // Same-status transitions are not valid moves
+    ["Open", "Open"],
+    ["Acknowledged", "Acknowledged"],
+    ["Investigating", "Investigating"],
+    ["Resolved", "Resolved"],
+    // Remaining backward steps
+    ["Acknowledged", "Open"],
+    ["Investigating", "Acknowledged"],
+    ["Resolved", "Acknowledged"],
+    ["Resolved", "Investigating"],
+    ["Open", "Bogus"],
   ])("blocks %s -> %s", (from, to) => {
     expect(canTransition(from, to)).toBe(false);
   });
@@ -44,6 +55,18 @@ describe("workflow permissions", () => {
   test("the reporter can reopen a resolved incident", () => {
     const resolved = { ...incident, status: "Resolved" };
     expect(canUserTransition(user("responder", "reporter"), resolved, "Open")).toBe(true);
+  });
+
+  test("a responder who is neither reporter nor assignee cannot reopen", () => {
+    const resolved = { ...incident, status: "Resolved" };
+    expect(canUserTransition(user("responder", "stranger"), resolved, "Open")).toBe(false);
+    expect(canUserTransition(user("responder", "owner"), resolved, "Open")).toBe(true);
+  });
+
+  test("any worker may acknowledge, but viewers may not", () => {
+    const open = { ...incident, status: "Open", assignee: null };
+    expect(canUserTransition(user("responder", "anyone"), open, "Acknowledged")).toBe(true);
+    expect(canUserTransition(user("viewer", "anyone"), open, "Acknowledged")).toBe(false);
   });
 
   test("allowedActions lists only the next valid step for the user", () => {

@@ -170,6 +170,155 @@ describe("incident lifecycle", () => {
     const saved = await Incident.findById(inc._id);
     expect(saved.activity.filter((a) => a.to === "Acknowledged")).toHaveLength(1);
   });
+
+  test("two simultaneous resolves: exactly one wins, the other gets 409", async () => {
+    const inc = await create();
+    await move(inc._id, "responder", "Acknowledged");
+    await move(inc._id, "responder", "Investigating");
+
+    const results = await Promise.all([
+      move(inc._id, "responder", "Resolved", "Fixed it properly."),
+      move(inc._id, "manager", "Resolved", "Fixed it properly."),
+    ]);
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+
+    const saved = await Incident.findById(inc._id);
+    expect(saved.status).toBe("Resolved");
+    expect(saved.activity.filter((a) => a.to === "Resolved")).toHaveLength(1);
+  });
+
+  test("same-status and backward transitions are rejected with 409 INVALID_TRANSITION", async () => {
+    const inc = await create();
+
+    // Open -> Open is not a valid transition (no self-loops in the state machine)
+    const same = await move(inc._id, "responder", "Open");
+    expect(same.status).toBe(409);
+    expect(same.body.error.code).toBe("INVALID_TRANSITION");
+
+    await move(inc._id, "responder", "Acknowledged");
+    // Acknowledged -> Open goes backwards
+    const back1 = await move(inc._id, "responder", "Open", "going back");
+    expect(back1.status).toBe(409);
+    expect(back1.body.error.code).toBe("INVALID_TRANSITION");
+
+    await move(inc._id, "responder", "Investigating");
+    // Investigating -> Open / Acknowledged both go backwards
+    expect((await move(inc._id, "responder", "Open", "going back")).status).toBe(409);
+    expect((await move(inc._id, "responder", "Acknowledged")).status).toBe(409);
+
+    await move(inc._id, "responder", "Resolved", "Fixed the config value.");
+    // Resolved -> Investigating is not the reopen path
+    const fwd = await move(inc._id, "responder", "Investigating");
+    expect(fwd.status).toBe(409);
+    expect(fwd.body.error.code).toBe("INVALID_TRANSITION");
+
+    const saved = await Incident.findById(inc._id);
+    expect(saved.status).toBe("Resolved");
+  });
+
+  test("resolving requires a substantive note: short and whitespace-only notes are rejected", async () => {
+    const inc = await create();
+    await move(inc._id, "responder", "Acknowledged");
+    await move(inc._id, "responder", "Investigating");
+
+    const short = await move(inc._id, "responder", "Resolved", "done");
+    expect(short.status).toBe(400);
+    expect(short.body.error.details[0].field).toBe("note");
+
+    // Whitespace-only input is trimmed to empty by the schema, then rejected by the service
+    const blank = await move(inc._id, "responder", "Resolved", "   ");
+    expect(blank.status).toBe(400);
+
+    const saved = await Incident.findById(inc._id);
+    expect(saved.status).toBe("Investigating");
+
+    // Exactly 10 characters meets the minimum
+    const ok = await move(inc._id, "responder", "Resolved", "1234567890");
+    expect(ok.status).toBe(200);
+    expect(ok.body.data.resolutionNotes).toBe("1234567890");
+  });
+
+  test("reopening requires a reason of at least 5 characters", async () => {
+    const inc = await create();
+    await move(inc._id, "responder", "Acknowledged");
+    await move(inc._id, "responder", "Investigating");
+    await move(inc._id, "responder", "Resolved", "Fixed the config value.");
+
+    const short = await move(inc._id, "responder", "Open", "no");
+    expect(short.status).toBe(400);
+    expect(short.body.error.details[0].field).toBe("note");
+
+    const saved = await Incident.findById(inc._id);
+    expect(saved.status).toBe("Resolved");
+
+    // Exactly 5 characters works and clears the resolution fields
+    const ok = await move(inc._id, "responder", "Open", "again");
+    expect(ok.status).toBe(200);
+    expect(ok.body.data.status).toBe("Open");
+    expect(ok.body.data.resolvedAt).toBeUndefined();
+    expect(ok.body.data.resolutionNotes).toBeUndefined();
+  });
+
+  test("a responder who is not the assignee cannot resolve", async () => {
+    const inc = await create();
+    await move(inc._id, "responder", "Acknowledged"); // responder auto-assigned
+    await move(inc._id, "manager", "Investigating");
+
+    const res = await move(inc._id, "responder2", "Resolved", "Trying to close it.");
+    expect(res.status).toBe(403);
+
+    const saved = await Incident.findById(inc._id);
+    expect(saved.status).toBe("Investigating");
+  });
+
+  test("an unrelated responder cannot reopen a resolved incident", async () => {
+    const inc = await create(); // reporter = responder
+    await move(inc._id, "responder", "Acknowledged"); // assignee = responder
+    await move(inc._id, "responder", "Investigating");
+    await move(inc._id, "responder", "Resolved", "Fixed the config value.");
+
+    // responder2 is neither reporter nor assignee
+    const res = await move(inc._id, "responder2", "Open", "Errors are back");
+    expect(res.status).toBe(403);
+
+    const saved = await Incident.findById(inc._id);
+    expect(saved.status).toBe("Resolved");
+  });
+
+  test("an unknown or missing status value is rejected with 400", async () => {
+    const inc = await create();
+
+    const unknown = await api()
+      .post(`/api/incidents/${inc._id}/status`)
+      .set(u.responder.auth)
+      .send({ status: "Banana" });
+    expect(unknown.status).toBe(400);
+    expect(unknown.body.error.details.map((d) => d.field)).toContain("status");
+
+    const missing = await api()
+      .post(`/api/incidents/${inc._id}/status`)
+      .set(u.responder.auth)
+      .send({});
+    expect(missing.status).toBe(400);
+  });
+
+  test("status changes require authentication", async () => {
+    const inc = await create();
+    const res = await api().post(`/api/incidents/${inc._id}/status`).send({ status: "Acknowledged" });
+    expect(res.status).toBe(401);
+  });
+
+  test("acknowledging does not overwrite an existing assignee", async () => {
+    const inc = await create();
+    await api()
+      .patch(`/api/incidents/${inc._id}/assign`)
+      .set(u.manager.auth)
+      .send({ assigneeId: u.responder2.user._id.toString() });
+
+    const ack = await move(inc._id, "responder", "Acknowledged");
+    expect(ack.status).toBe(200);
+    expect(ack.body.data.assignee._id).toBe(u.responder2.user._id.toString());
+  });
 });
 
 describe("edit, assign, notes, delete", () => {
