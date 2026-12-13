@@ -1,0 +1,21 @@
+# Render Blueprint for the IncidentDesk API.
+# Secrets are NOT stored here: Render asks for every `sync: false` value when you create the service.
+services:
+  - type: web
+    name: incidentdesk-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      - key: CLIENT_URL
+        sync: false # e.g. https://incidentdesk.vercel.app
