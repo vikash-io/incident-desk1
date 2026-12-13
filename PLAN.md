@@ -30,7 +30,7 @@ A working, secure, well-documented incident management app: report → acknowled
 - **Notifications were not built:** they weren't needed for the core workflow and were cut to protect the deadline (listed as future work).
 
 ## Remaining work before submission (for the author)
-1. **Use CodeZero for 3–5 real tasks** and record them in `CODE0_NOTES.md` (the assessment requires it and grades it at 15%). Suggestions are in that file.
+1. ✅ **CodeZero activities complete:** four are recorded in `CODE0_NOTES.md` — the read-only repository walkthrough (no code changed), the authentication security review, the reporter/assignee email privacy improvement, and the workflow regression testing. Three substantive CodeZero activities have been completed, meeting the assessment requirement; no further CodeZero tasks are needed before submission.
 2. **Read through the code** until you can explain every file: the request flow, the workflow rules, the atomic transition, the aggregation pipeline, auth middleware, and the `useApi` hook.
 3. Send the GitHub link (the repo is public and was audited for secrets before the first push on 13 Dec).
 4. Optional: deploy (README → Deployment) and add the live URL to the README.
