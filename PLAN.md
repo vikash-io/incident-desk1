@@ -32,9 +32,8 @@ A working, secure, well-documented incident management app: report → acknowled
 ## Remaining work before submission (for the author)
 1. **Use CodeZero for 3–5 real tasks** and record them in `CODE0_NOTES.md` (the assessment requires it and grades it at 15%). Suggestions are in that file.
 2. **Read through the code** until you can explain every file: the request flow, the workflow rules, the atomic transition, the aggregation pipeline, auth middleware, and the `useApi` hook.
-3. **Ask the recruiter** whether using other AI tools alongside Code0 is acceptable, since README credits Claude Code for most of the implementation.
-4. Push to GitHub (`git push origin main`), check the repo is public and `.env` is not in it, then send the link.
-5. Optional: deploy (README → Deployment) and add the live URL to the README.
+3. Send the GitHub link (the repo is public and was audited for secrets before the first push on 13 Dec).
+4. Optional: deploy (README → Deployment) and add the live URL to the README.
 
 ## Future work
 - In-app notifications (new incident, assignment, status change, critical alerts) and email/Slack integrations

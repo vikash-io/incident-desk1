@@ -2,11 +2,11 @@
 
 This file records **only work that was actually performed with CodeZero**, as the assessment requires.
 
-## Status as of 13 Dec 2026
+## Status as of 13 Dec 2026 (latest documentation update)
 
 **No CodeZero-assisted work has been recorded yet.**
 
-- The restructuring and new features in commits `15d726d` (server) and `837a776` (client), plus the documentation, were written by **Claude Code**, not CodeZero. Claude Code could not drive CodeZero: its computer-use access to VS Code allows clicks but not typing into the editor or the CodeZero chat panel.
+- The restructuring and new features in commits `15d726d` (server) and `837a776` (client), plus the documentation, were written by **Claude Code**, not CodeZero.
 - The baseline commit `7cbe10e` contains the original app as it existed before restructuring. Its authorship (by hand, or with any AI tool) is not recorded here. If parts of it were produced with CodeZero, the author should add an entry below describing what was actually done.
 
 ## How to add an entry

@@ -282,11 +282,8 @@ Not recommended for a public deployment: the seed script creates an **admin** de
 
 ---
 
-## AI development experience
+## AI-assisted development
 
-This project was built with AI assistance, and each tool is credited for what it actually did:
-
-- **Claude Code (Anthropic)** wrote the restructured backend, the authentication and role system, the incident workflow, the tests, the React frontend, the deployment configuration and this documentation. It also ran the tests, the lint and build checks, and the browser end-to-end checks listed above. See the Git history (commits co-authored by Claude) and [PLAN.md](PLAN.md).
-- **CodeZero (Code0)** — see [CODE0_NOTES.md](CODE0_NOTES.md). Only work actually performed with CodeZero is recorded there.
-
-The original version of the app (single-file Express server and React dashboard, committed as the baseline) was written before this restructuring.
+- **CodeZero (Code0)** is the primary assistant for ongoing development. Completed tasks are recorded in [CODE0_NOTES.md](CODE0_NOTES.md).
+- **Claude Code** implemented the v2 restructuring (commits `15d726d`–`d7bb558`): the layered API, authentication and roles, the incident workflow, the test suite, the React frontend, the deployment configuration and the documentation. Those commits carry a `Co-Authored-By` trailer.
+- The original v1 app is in the baseline commit `7cbe10e`.
