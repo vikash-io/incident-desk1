@@ -72,7 +72,7 @@ More in [`docs/screenshots`](docs/screenshots).
 | Validation | Zod | One schema per request, with field-level error messages |
 | Auth | jsonwebtoken, bcryptjs | Stateless JWT sessions, salted password hashes |
 | Security | helmet, CORS allow-list, express-rate-limit, 100 kB JSON limit | Sensible API hardening |
-| Tests | Vitest, Supertest, mongodb-memory-server | API tests against a real (in-memory) MongoDB |
+| Tests | Vitest, Supertest, mongodb-memory-server, `node:test`, jsdom | Backend API/workflow tests against in-memory MongoDB; frontend regression tests |
 
 ---
 
@@ -228,11 +228,13 @@ Authenticated routes need `Authorization: Bearer <token>`.
 ## Testing
 
 ```bash
-cd server && npm test        # Vitest + Supertest against an in-memory MongoDB
-cd client && npm run lint && npm run build
+cd server && npm test        # Backend: 67 tests (Vitest + Supertest against in-memory MongoDB)
+cd client && npm test        # Frontend: 10 regression tests (node:test + jsdom)
+cd client && npm run lint    # Frontend lint
+cd client && npm run build   # Frontend production build
 ```
 
-`npm test` downloads a MongoDB binary (8.0) the first time. The suite has **67 tests** covering:
+`cd server && npm test` downloads a MongoDB binary (8.0) the first time. The backend suite has **67 tests** and the frontend regression suite has **10 tests** (covering authentication, `useApi` behavior, and API client error/abort handling). Backend coverage includes:
 - the state machine and permission rules (unit tests)
 - health check, JSON 404s for unknown routes, malformed JSON bodies
 - registration, login, duplicate emails, field-level validation, token checks, role escalation attempts
