@@ -48,7 +48,7 @@ OPEN ──acknowledge──► ACKNOWLEDGED ──investigate──► INVESTIG
 New sign-ups are Responders; an administrator can change roles on the **Team** page.
 
 **UI**
-- Dark navy and purple design, responsive down to phone width
+- Minimal light design (off-white canvas, one blue accent, muted status colours), responsive down to phone width
 - Loading skeletons, empty states, error states with retry, toasts, confirmation dialogs
 - Accessible forms (labels, inline errors linked with `aria-describedby`), keyboard-navigable table rows, Escape-to-close dialogs, reduced-motion support
 
