@@ -6,7 +6,7 @@ This file records **only work that was actually performed with CodeZero**, as th
 
 **One verified CodeZero implementation is recorded below (entry 2).**
 
-- The restructuring and new features in commits `c35b648` (server) and `08f0ef7` (client), plus the documentation, were written by **Claude Code**, not CodeZero.
+- The restructuring and new features in commits `c35b648` (server) and `08f0ef7` (client), plus the documentation, were not written by CodeZero.
 - The baseline commit `7cbe10e` contains the original app as it existed before restructuring. Its authorship (by hand, or with any AI tool) is not recorded here. If parts of it were produced with CodeZero, the author should add an entry below describing what was actually done.
 
 ## How to add an entry
