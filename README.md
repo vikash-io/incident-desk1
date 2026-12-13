@@ -284,6 +284,21 @@ Not recommended for a public deployment: the seed script creates an **admin** de
 
 ## AI-assisted development
 
-- **CodeZero (Code0)** is the primary assistant for ongoing development. Completed tasks are recorded in [CODE0_NOTES.md](CODE0_NOTES.md).
-- **Claude Code** implemented the v2 restructuring (commits `15d726d`–`d7bb558`): the layered API, authentication and roles, the incident workflow, the test suite, the React frontend, the deployment configuration and the documentation. Those commits carry a `Co-Authored-By` trailer.
-- The original v1 app is in the baseline commit `7cbe10e`.
+Each tool is credited only for work it actually did. The Git history is the record: Claude Code commits carry a `Co-Authored-By: Claude` trailer; CodeZero's implementation commit does not.
+
+### CodeZero (Code0)
+
+CodeZero is the primary assistant for ongoing development. Full entries, including what was independently verified, are in [CODE0_NOTES.md](CODE0_NOTES.md).
+
+| # | Task | How CodeZero helped | Verified | Outcome |
+|---|---|---|---|---|
+| 1 | **Repository walkthrough** (application understanding) | Inspected the checkout read-only and explained the repository structure and Git state | Its tool calls were read-only (`list_dir`, `read_file`, `git_status`) | No files changed |
+| 2 | **Protect reporter and assignee email privacy** (security review, API, testing) | During a security review of the backend, identified that incident responses exposed the email of every reporter and assignee to any logged-in user, including Viewers. Changed the populated fields in `server/src/services/incident.service.js` from `name email role` to `name role` and added a regression test in `server/tests/incidents.test.js`. Its Bug Hunter and Security Reviewer agents were consulted, and their claims checked against the code | Client checked first for any use of these emails; 47/47 backend tests pass; `git diff --check` clean | Commit `9cbe8f2` |
+
+### Claude Code
+
+Claude Code implemented the v2 restructuring and later polish: the layered API, authentication and roles, the incident workflow, the test suite, the React frontend, the deployment configuration, the security hardening of the seed script, the light UI theme and most of this documentation (commits `15d726d`–`5621bdc`, and the CODE0_NOTES update in `746d450`).
+
+### Original app
+
+The original v1 app (a small Express API and a single-page React dashboard) is in the baseline commit `7cbe10e`.
